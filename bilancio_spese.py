@@ -116,59 +116,184 @@ class BilancioSpese:
         scrollbar.grid(row=0, column=1, sticky=(tk.N, tk.S))
         self.tree_spese.configure(yscrollcommand=scrollbar.set)
         
-        # Pulsanti di controllo con design migliorato
-        button_frame = ttk.LabelFrame(main_frame, text="🔧 AZIONI", padding="15")
-        button_frame.grid(row=3, column=0, sticky=(tk.W, tk.E), pady=(0, 15))
-        
-        # Organizza i pulsanti in modo più spazioso
-        ttk.Button(button_frame, text="🗑️ Rimuovi Spesa", command=self.rimuovi_spesa, width=18).grid(row=0, column=0, padx=(0, 10), pady=5)
-        ttk.Button(button_frame, text="💰 Calcola Bilancio", command=self.calcola_bilancio, width=18).grid(row=0, column=1, padx=(0, 10), pady=5)
-        ttk.Button(button_frame, text="📊 Mostra Grafico", command=self.mostra_grafico, width=18).grid(row=0, column=2, padx=(0, 10), pady=5)
-        ttk.Button(button_frame, text="📄 Esporta Excel", command=self.esporta_excel, width=18).grid(row=0, column=3, pady=5)
-        
-        # Area risultati con design migliorato
-        risultati_frame = ttk.LabelFrame(main_frame, text="📈 RISULTATI", padding="15")
-        risultati_frame.grid(row=4, column=0, sticky=(tk.W, tk.E), pady=(0, 10))
-        
-        self.label_risultato = ttk.Label(risultati_frame, text="Inserisci il tuo stipendio e aggiungi alcune spese per vedere il bilancio", 
-                                        font=('Arial', 11), foreground="gray")
-        self.label_risultato.pack(pady=10)
-        
     def crea_interfaccia_annuale(self):
         main_frame = self.frame_annuale
-        main_frame.columnconfigure(0, weight=0)  # Colonna sinistra fissa
-        main_frame.columnconfigure(1, weight=1)  # Colonna destra espandibile
-        main_frame.rowconfigure(1, weight=1)     # Riga principale espandibile
-        
+        main_frame.columnconfigure(0, weight=0)  
+        main_frame.columnconfigure(1, weight=1)  
+        main_frame.rowconfigure(1, weight=1)     
+
         # Titolo
         ttk.Label(main_frame, text="RIEPILOGO BILANCIO ANNUALE", font=('Arial', 14, 'bold')).grid(row=0, column=0, columnspan=2, pady=(0, 20))
-        
+
         # Frame principale diviso in due colonne
         left_frame = ttk.Frame(main_frame, padding="10")
         left_frame.grid(row=1, column=0, sticky=(tk.W, tk.N), padx=(0, 10))
-        
+
         right_frame = ttk.Frame(main_frame, padding="10")
         right_frame.grid(row=1, column=1, sticky=(tk.W, tk.E, tk.N, tk.S))
         right_frame.columnconfigure(0, weight=1)
         right_frame.rowconfigure(0, weight=1)
+
+        # === SEZIONE SINISTRA - INPUT ===
         
-        # === SEZIONE SINISTRA - INPUT COMPATTI ===
-        
-        # Frame per entrate mensili ricorrenti - compatto
+        # Frame per entrate mensili fisse
         entrate_mens_frame = ttk.LabelFrame(left_frame, text="💰 Entrate Mensili", padding="8")
         entrate_mens_frame.grid(row=0, column=0, sticky=(tk.W, tk.E), pady=(0, 8))
         
-        ttk.Label(entrate_mens_frame, text="€/mese:", font=('Arial', 9)).grid(row=0, column=0, sticky=tk.W, padx=(0, 5))
-        self.entry_importo_entrata_mens = ttk.Entry(entrate_mens_frame, width=12, font=('Arial', 9))
+        importo_entrata_frame = ttk.Frame(entrate_mens_frame)
+        importo_entrata_frame.grid(row=0, column=0, columnspan=2, sticky=(tk.W, tk.E))
+        
+        ttk.Label(importo_entrata_frame, text="€/mese:", font=('Arial', 9)).grid(row=0, column=0, sticky=tk.W, padx=(0, 5))
+        self.entry_importo_entrata_mens = ttk.Entry(importo_entrata_frame, width=8, font=('Arial', 9))
         self.entry_importo_entrata_mens.grid(row=0, column=1, padx=(0, 5))
         self.entry_importo_entrata_mens.bind('<Return>', lambda event: self.aggiungi_entrata_mensile())
         
+        ttk.Button(importo_entrata_frame, text="÷2", command=lambda: self.dividi_per_due_annuale('entrata_mens'), width=3).grid(row=0, column=2)
+        
         ttk.Label(entrate_mens_frame, text="Nome:", font=('Arial', 9)).grid(row=1, column=0, sticky=tk.W, padx=(0, 5), pady=(5, 0))
         self.entry_desc_entrata_mens = ttk.Entry(entrate_mens_frame, width=18, font=('Arial', 9))
-        self.entry_desc_entrata_mens.grid(row=1, column=1, columnspan=2, pady=(5, 0))
+        self.entry_desc_entrata_mens.grid(row=1, column=1, pady=(5, 0))
         
         ttk.Button(entrate_mens_frame, text="+ Aggiungi", command=self.aggiungi_entrata_mensile, width=12).grid(row=2, column=0, columnspan=2, pady=(5, 0))
+
+        # Frame per spese fisse mensili - compatto
+        spese_fisse_frame = ttk.LabelFrame(left_frame, text="🏠 Spese Fisse", padding="8")
+        spese_fisse_frame.grid(row=1, column=0, sticky=(tk.W, tk.E), pady=(0, 8))
         
+        importo_frame = ttk.Frame(spese_fisse_frame)
+        importo_frame.grid(row=0, column=0, columnspan=2, sticky=(tk.W, tk.E))
+        
+        ttk.Label(importo_frame, text="€/mese:", font=('Arial', 9)).grid(row=0, column=0, sticky=tk.W, padx=(0, 5))
+        self.entry_importo_spesa_fissa = ttk.Entry(importo_frame, width=8, font=('Arial', 9))
+        self.entry_importo_spesa_fissa.grid(row=0, column=1, padx=(0, 5))
+        self.entry_importo_spesa_fissa.bind('<Return>', lambda event: self.aggiungi_spesa_fissa())
+        
+        ttk.Button(importo_frame, text="÷2", command=lambda: self.dividi_per_due_annuale('spesa_fissa'), width=3).grid(row=0, column=2)
+        
+        ttk.Label(spese_fisse_frame, text="Nome:", font=('Arial', 9)).grid(row=1, column=0, sticky=tk.W, padx=(0, 5), pady=(5, 0))
+        self.entry_desc_spesa_fissa = ttk.Entry(spese_fisse_frame, width=18, font=('Arial', 9))
+        self.entry_desc_spesa_fissa.grid(row=1, column=1, pady=(5, 0))
+        
+        ttk.Button(spese_fisse_frame, text="+ Aggiungi", command=self.aggiungi_spesa_fissa, width=12).grid(row=2, column=0, columnspan=2, pady=(5, 0))
+        
+        # Frame per le entrate annuali - compatto
+        entrate_frame = ttk.LabelFrame(left_frame, text="🎁 Entrate Extra", padding="8")
+        entrate_frame.grid(row=2, column=0, sticky=(tk.W, tk.E), pady=(0, 8))
+        
+        ttk.Label(entrate_frame, text="€/anno:", font=('Arial', 9)).grid(row=0, column=0, sticky=tk.W, padx=(0, 5))
+        self.entry_importo_entrata = ttk.Entry(entrate_frame, width=12, font=('Arial', 9))
+        self.entry_importo_entrata.grid(row=0, column=1, padx=(0, 5))
+        self.entry_importo_entrata.bind('<Return>', lambda event: self.aggiungi_entrata_extra())
+        
+        ttk.Label(entrate_frame, text="Nome:", font=('Arial', 9)).grid(row=1, column=0, sticky=tk.W, padx=(0, 5), pady=(5, 0))
+        self.entry_descrizione_entrata = ttk.Entry(entrate_frame, width=18, font=('Arial', 9))
+        self.entry_descrizione_entrata.grid(row=1, column=1, pady=(5, 0))
+        
+        ttk.Button(entrate_frame, text="+ Aggiungi", command=self.aggiungi_entrata_extra, width=12).grid(row=2, column=0, columnspan=2, pady=(5, 0))
+        
+        # Frame per le spese annuali - compatto
+        spese_ann_frame = ttk.LabelFrame(left_frame, text="📅 Spese Annuali", padding="8")
+        spese_ann_frame.grid(row=3, column=0, sticky=(tk.W, tk.E), pady=(0, 8))
+        
+        importo_ann_frame = ttk.Frame(spese_ann_frame)
+        importo_ann_frame.grid(row=0, column=0, columnspan=2, sticky=(tk.W, tk.E))
+        
+        ttk.Label(importo_ann_frame, text="€/anno:", font=('Arial', 9)).grid(row=0, column=0, sticky=tk.W, padx=(0, 5))
+        self.entry_importo_spesa_ann = ttk.Entry(importo_ann_frame, width=8, font=('Arial', 9))
+        self.entry_importo_spesa_ann.grid(row=0, column=1, padx=(0, 5))
+        self.entry_importo_spesa_ann.bind('<Return>', lambda event: self.aggiungi_spesa_annuale())
+        
+        ttk.Button(importo_ann_frame, text="÷2", command=lambda: self.dividi_per_due_annuale('spesa_annuale'), width=3).grid(row=0, column=2)
+        
+        ttk.Label(spese_ann_frame, text="Nome:", font=('Arial', 9)).grid(row=1, column=0, sticky=tk.W, padx=(0, 5), pady=(5, 0))
+        self.entry_descrizione_spesa_ann = ttk.Entry(spese_ann_frame, width=18, font=('Arial', 9))
+        self.entry_descrizione_spesa_ann.grid(row=1, column=1, pady=(5, 0))
+        
+        ttk.Button(spese_ann_frame, text="+ Aggiungi", command=self.aggiungi_spesa_annuale, width=12).grid(row=2, column=0, columnspan=2, pady=(5, 0))
+
+        # === SEZIONE DESTRA - TABELLA ===
+        
+        # Tabella unificata per visualizzare tutto il bilancio
+        display_frame = ttk.LabelFrame(right_frame, text="📋 RIEPILOGO COMPLETO", padding="10")
+        display_frame.grid(row=0, column=0, sticky=(tk.W, tk.E, tk.N, tk.S))
+        display_frame.columnconfigure(0, weight=1)
+        display_frame.rowconfigure(0, weight=1)
+        
+        # Frame per la tabella e scrollbar
+        tree_frame = ttk.Frame(display_frame)
+        tree_frame.grid(row=0, column=0, sticky=(tk.W, tk.E, tk.N, tk.S))
+        tree_frame.columnconfigure(0, weight=1)
+        tree_frame.rowconfigure(0, weight=1)
+        
+        # Tabella unificata
+        columns = ('Tipo', 'Descrizione', 'Frequenza', 'Importo', 'Movimento')
+        self.tree_bilancio_completo = ttk.Treeview(tree_frame, columns=columns, show='headings', height=25)
+        
+        # Configurazione delle intestazioni
+        self.tree_bilancio_completo.heading('Tipo', text='Categoria')
+        self.tree_bilancio_completo.heading('Descrizione', text='Descrizione')
+        self.tree_bilancio_completo.heading('Frequenza', text='Frequenza')
+        self.tree_bilancio_completo.heading('Importo', text='Importo (€)')
+        self.tree_bilancio_completo.heading('Movimento', text='Tipo')
+        
+        # Configurazione delle colonne ottimizzate per il layout a due colonne
+        self.tree_bilancio_completo.column('Tipo', width=120, anchor='w')
+        self.tree_bilancio_completo.column('Descrizione', width=180, anchor='w')
+        self.tree_bilancio_completo.column('Frequenza', width=80, anchor='center')
+        self.tree_bilancio_completo.column('Importo', width=100, anchor='e')
+        self.tree_bilancio_completo.column('Movimento', width=60, anchor='center')
+        
+        # Configurazione generale per migliorare la visibilità
+        self.tree_bilancio_completo.configure(selectmode='extended')
+        
+        self.tree_bilancio_completo.grid(row=0, column=0, sticky=(tk.W, tk.E, tk.N, tk.S), padx=(0, 5))
+        
+        # Scrollbar per la tabella unificata
+        scrollbar_bilancio = ttk.Scrollbar(tree_frame, orient=tk.VERTICAL, command=self.tree_bilancio_completo.yview)
+        scrollbar_bilancio.grid(row=0, column=1, sticky=(tk.N, tk.S))
+        self.tree_bilancio_completo.configure(yscrollcommand=scrollbar_bilancio.set)
+        
+        # Legenda compatta sotto la tabella
+        legenda_frame = ttk.Frame(display_frame)
+        legenda_frame.grid(row=1, column=0, pady=(10, 0), sticky=(tk.W, tk.E))
+        
+        ttk.Label(legenda_frame, text="✅ Entrata", foreground="green", font=('Arial', 9, 'bold')).pack(side=tk.LEFT, padx=(0, 15))
+        ttk.Label(legenda_frame, text="❌ Uscita", foreground="red", font=('Arial', 9, 'bold')).pack(side=tk.LEFT, padx=(0, 15))
+        ttk.Label(legenda_frame, text="📅 = €/mese", foreground="blue", font=('Arial', 9)).pack(side=tk.LEFT, padx=(0, 10))
+        ttk.Label(legenda_frame, text="📆 = €/anno", foreground="purple", font=('Arial', 9)).pack(side=tk.LEFT)
+
+        # Sezioni risultati sotto la tabella con layout migliorato
+        results_frame = ttk.Frame(right_frame)
+        results_frame.grid(row=1, column=0, sticky=(tk.W, tk.E), pady=(10, 0))
+        results_frame.columnconfigure(0, weight=1)
+
+        # Pulsante di calcolo prominente e azioni tabella
+        calc_button_frame = ttk.Frame(results_frame)
+        calc_button_frame.grid(row=0, column=0, pady=(0, 10))
+        btn_frame = ttk.Frame(calc_button_frame)
+        btn_frame.pack(side=tk.TOP, pady=(0, 5))
+        ttk.Button(btn_frame, text="❌ Elimina selezione", command=self.rimuovi_elemento_selezionato, width=20).pack(side=tk.LEFT, padx=(0, 10))
+        ttk.Button(btn_frame, text="🧹 Svuota tabella", command=self.clear_tabella_annuale, width=20).pack(side=tk.LEFT)
+        ttk.Button(calc_button_frame, text="🧮 CALCOLA BILANCIO ANNUALE COMPLETO", 
+                  command=self.calcola_bilancio_annuale, 
+                  style='Accent.TButton',
+                  width=40).pack(side=tk.TOP, pady=(5, 0))
+
+        # Frame per risultati principali
+        main_results_frame = ttk.LabelFrame(results_frame, text="💰 RISULTATI BILANCIO ANNUALE", padding="10")
+        main_results_frame.grid(row=1, column=0, sticky=(tk.W, tk.E), pady=(0, 10))
+        self.label_risultato_annuale = ttk.Label(main_results_frame, text="Clicca 'CALCOLA BILANCIO' per vedere i risultati", 
+                                               font=('Arial', 10), justify=tk.LEFT, foreground="gray")
+        self.label_risultato_annuale.pack(fill='x')
+
+        # Sezione Riepilogo Mensile in formato compatto
+        riepilogo_frame = ttk.LabelFrame(results_frame, text="📊 RIEPILOGO MENSILE EQUIVALENTE", padding="10")
+        riepilogo_frame.grid(row=2, column=0, sticky=(tk.W, tk.E))
+        self.label_riepilogo_mensile = ttk.Label(riepilogo_frame, text="", font=('Arial', 9), justify=tk.LEFT)
+        self.label_riepilogo_mensile.pack(fill='x')
+
+        # Configurazione del ridimensionamento
+        main_frame.rowconfigure(1, weight=1)
         # Frame per spese fisse mensili - compatto
         spese_fisse_frame = ttk.LabelFrame(left_frame, text="🏠 Spese Fisse", padding="8")
         spese_fisse_frame.grid(row=1, column=0, sticky=(tk.W, tk.E), pady=(0, 8))
@@ -279,34 +404,45 @@ class BilancioSpese:
         results_frame = ttk.Frame(right_frame)
         results_frame.grid(row=1, column=0, sticky=(tk.W, tk.E), pady=(10, 0))
         results_frame.columnconfigure(0, weight=1)
-        
-        # Pulsante di calcolo prominente
+
+        # Pulsante di calcolo prominente e azioni tabella
         calc_button_frame = ttk.Frame(results_frame)
         calc_button_frame.grid(row=0, column=0, pady=(0, 10))
-        
+        btn_frame = ttk.Frame(calc_button_frame)
+        btn_frame.pack(side=tk.TOP, pady=(0, 5))
+        ttk.Button(btn_frame, text="❌ Elimina selezione", command=self.rimuovi_elemento_selezionato, width=20).pack(side=tk.LEFT, padx=(0, 10))
+        ttk.Button(btn_frame, text="🧹 Svuota tabella", command=self.clear_tabella_annuale, width=20).pack(side=tk.LEFT)
         ttk.Button(calc_button_frame, text="🧮 CALCOLA BILANCIO ANNUALE COMPLETO", 
                   command=self.calcola_bilancio_annuale, 
                   style='Accent.TButton',
-                  width=40).pack()
-        
+                  width=40).pack(side=tk.TOP, pady=(5, 0))
+
         # Frame per risultati principali
         main_results_frame = ttk.LabelFrame(results_frame, text="💰 RISULTATI BILANCIO ANNUALE", padding="10")
         main_results_frame.grid(row=1, column=0, sticky=(tk.W, tk.E), pady=(0, 10))
-        
+
         self.label_risultato_annuale = ttk.Label(main_results_frame, text="Clicca 'CALCOLA BILANCIO' per vedere i risultati", 
-                                               font=('Arial', 10), justify=tk.LEFT, foreground="gray")
+                               font=('Arial', 10), justify=tk.LEFT, foreground="gray")
         self.label_risultato_annuale.pack(fill='x')
-        
+
         # Sezione Riepilogo Mensile in formato compatto
         riepilogo_frame = ttk.LabelFrame(results_frame, text="📊 RIEPILOGO MENSILE EQUIVALENTE", padding="10")
         riepilogo_frame.grid(row=2, column=0, sticky=(tk.W, tk.E))
-        
+
         self.label_riepilogo_mensile = ttk.Label(riepilogo_frame, text="", font=('Arial', 9), justify=tk.LEFT)
         self.label_riepilogo_mensile.pack(fill='x')
-        
+
         # Configurazione del ridimensionamento
         main_frame.rowconfigure(1, weight=1)
-        
+
+    def clear_tabella_annuale(self):
+        """Svuota completamente la tabella annuale e le relative liste dati."""
+        for key in self.bilancio_annuale:
+            self.bilancio_annuale[key] = []
+        self.aggiorna_tabella_completa()
+        self.label_risultato_annuale.config(text="Tabella svuotata", foreground="gray")
+        self.label_riepilogo_mensile.config(text="", foreground="gray")
+
     def dividi_per_due(self):
         """Divide l'importo inserito per 2"""
         try:
